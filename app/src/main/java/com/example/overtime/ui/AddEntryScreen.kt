@@ -23,6 +23,14 @@ import com.example.overtime.data.Storage
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -336,26 +344,84 @@ fun AddEntryScreen(
                                 ) {
                                     products.forEach { p ->
                                         val groupSuffix = if (p.groupId != null) " (${appState.groupName(p.groupId)})" else ""
-                                        DropdownMenuItem(
-                                            text = { Text("${p.name} — ${p.price} $currency$groupSuffix") },
-                                            onClick = {
-                                                productId = p.id
-                                                productDropdownExpanded = false
-                                            }
-                                        )
+                                    DropdownMenuItem(
+                                    text = { Text("${p.name} — ${p.price} $currency$groupSuffix") },
+                                    onClick = {
+                                    productId = p.id
+                                    productDropdownExpanded = false
+                                    // АВТОЗАПОЛНЕНИЕ:
+                                     if (readyText.isEmpty() || readyText == "0") {
+                                   readyText = "1"
+        }
+    }
+)
+                                    
                                     }
                                 }
                             }
 
                             Spacer(Modifier.height(8.dp))
 
-                            OutlinedTextField(
-                                value = readyText,
-                                onValueChange = { new -> if (new.all { it.isDigit() }) readyText = new },
-                                label = { Text(appState.t("ready_qty")) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
-                            )
+                          // --- НОВЫЙ БЛОК ДЛЯ "ГОТОВО (ШТ)" ---
+Row(
+    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween
+) {
+    Text(
+        text = appState.t("ready_qty"),
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Medium
+    )
+    
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Кнопка минус
+        FilledTonalIconButton(
+            onClick = {
+                val current = readyText.toIntOrNull() ?: 0
+                if (current > 0) readyText = (current - 1).toString()
+            },
+            modifier = Modifier.size(44.dp)
+        ) {
+            Icon(Icons.Filled.Remove, contentDescription = "Минус")
+        }
+
+        // Поле ввода
+        OutlinedTextField(
+            value = readyText,
+            onValueChange = { new -> 
+                if (new.all { it.isDigit() } && new.length <= 4) readyText = new 
+            },
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .width(72.dp),
+            singleLine = true,
+            textStyle = LocalTextStyle.current.copy(
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            ),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            )
+        )
+
+        // Кнопка плюс
+        FilledTonalIconButton(
+            onClick = {
+                val current = readyText.toIntOrNull() ?: 0
+                readyText = (current + 1).toString()
+            },
+            modifier = Modifier.size(44.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Плюс")
+        }
+    }
+}
 
                             Spacer(Modifier.height(8.dp))
 
